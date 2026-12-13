@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+if [ -f /nc.env ]; then set -a; . /nc.env; set +a; fi
 
 PORT="${PORT:-8080}"
 WS_PATH="${WS_PATH:-/ws}"
