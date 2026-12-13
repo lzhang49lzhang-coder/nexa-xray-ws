@@ -1,23 +1,12 @@
+FROM alpine:3.20 AS fetch
+RUN apk add --no-cache curl unzip && curl -fsSL -o /tmp/xray.zip https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip && unzip -o /tmp/xray.zip -d /out xray && chmod +x /out/xray
 FROM alpine:3.20
-
-# cloudflared is NOT baked in: it adds ~39MB to the image and the
-# platform uploads the whole image on every deploy. entrypoint.sh
-# downloads it at startup only when TUNNEL_TOKEN is set.
-RUN apk add --no-cache ca-certificates curl unzip nginx \
-    && curl -fsSL -o /tmp/xray.zip \
-        https://github.com/XTLS/Xray-core/releases/latest/download/Xray-linux-64.zip \
-    && unzip -o /tmp/xray.zip -d /usr/local/bin xray \
-    && chmod +x /usr/local/bin/xray \
-    && rm -f /tmp/xray.zip \
-    && mkdir -p /run/nginx /var/www/html
-
+RUN apk add --no-cache ca-certificates nginx && mkdir -p /run/nginx /var/www/html
+COPY --from=fetch /out/xray /usr/local/bin/xray
 COPY index.html /var/www/html/index.html
 COPY entrypoint.sh /entrypoint.sh
 RUN --mount=type=secret,id=ncenv,required=false sh -c 'if [ -f /run/secrets/ncenv ]; then cp /run/secrets/ncenv /nc.env && chmod 600 /nc.env; fi'
 RUN chmod +x /entrypoint.sh
-
-# NexaCloud injects $PORT; 8080 is only a local default.
 ENV PORT=3000
 EXPOSE 3000
-
 CMD ["/entrypoint.sh"]
