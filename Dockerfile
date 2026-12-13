@@ -16,7 +16,7 @@ COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
 # NexaCloud injects $PORT; 8080 is only a local default.
-ENV PORT=8080
-EXPOSE 8080
+ENV PORT=3000
+EXPOSE 3000
 
 CMD ["/entrypoint.sh"]
